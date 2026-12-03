@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Science Testing</title>
+<style>
+    * { box-sizing: border-box; }
+    body {
+        margin: 0; font-family: Arial, sans-serif; background: #f3f6fb;
+        color: #1f2937; line-height: 1.5;
+    }
+    header {
+        background: #183b66; color: white; padding: 24px 16px; text-align: center;
+    }
+    header h1 { margin: 0 0 8px; font-size: 26px; }
+    header p { margin: 0; color: #e5edf8; }
+    .topbar {
+        position: sticky; top: 0; z-index: 5; background: white;
+        padding: 12px 5%; display: flex; justify-content: space-between;
+        align-items: center; box-shadow: 0 2px 8px #0001; gap: 12px;
+    }
+    #timer { font-size: 20px; font-weight: bold; color: #b42318; }
+    #progress { font-weight: bold; color: #183b66; }
+    main { max-width: 900px; margin: 24px auto; padding: 0 14px 40px; }
+    .instructions, .question, .result {
+        background: white; border-radius: 10px; padding: 18px;
+        margin-bottom: 16px; box-shadow: 0 2px 8px #0000000b;
+    }
+    .instructions { border-left: 5px solid #2874c6; }
+    .question h3 { margin: 0 0 12px; font-size: 17px; }
+    .topic { color: #2874c6; font-size: 12px; font-weight: bold; text-transform: uppercase; }
+    label.option {
+        display: block; padding: 10px 12px; margin: 7px 0;
+        border: 1px solid #d8dee8; border-radius: 7px; cursor: pointer;
+    }
+    label.option:hover { background: #f0f6ff; }
+    input[type="radio"] { margin-right: 9px; }
+    button {
+        border: 0; border-radius: 7px; padding: 12px 22px;
+        font-size: 16px; font-weight: bold; cursor: pointer;
+    }
+    #submitBtn { background: #1769aa; color: white; }
+    #submitBtn:hover { background: #105487; }
+    #restartBtn { background: #e8edf4; color: #183b66; margin-left: 8px; }
+    button:disabled { opacity: .6; cursor: not-allowed; }
+    .actions { text-align: center; margin: 24px 0; }
+    .result { display: none; }
+    .score { font-size: 28px; font-weight: bold; color: #1769aa; }
+    .review-item { border-top: 1px solid #e5e7eb; padding: 12px 0; }
+    .correct { color: #137333; font-weight: bold; }
+    .wrong { color: #b42318; font-weight: bold; }
+    .explanation { color: #4b5563; margin-top: 5px; }
+    @media (max-width: 600px) {
+        header h1 { font-size: 21px; }
+        .topbar { padding: 10px 14px; }
+        #timer { font-size: 18px; }
+    }
+</style>
+</head>
+<body>
+<header>
+    <h1>Data Science Testing</h1>
+    <p>Data Science & AI Interview Assessment | 50 Questions | 60 Minutes</p>
+</header>
+
+<div class="topbar">
+    <div id="progress">Answered: 0 / 50</div>
+    <div>Time Left: <span id="timer">60:00</span></div>
+</div>
+
+<main>
+    <section class="instructions">
+        <strong>Instructions</strong>
+        <ul>
+            <li>Choose only one best answer for each question.</li>
+            <li>Total questions: 50. Total time: 1 hour.</li>
+            <li>Click <b>Submit Test</b> to see your score, correct answers and explanations.</li>
+            <li>If the timer reaches zero, the test will be submitted automatically.</li>
+        </ul>
+    </section>
+
+    <form id="quizForm"></form>
+
+    <div class="actions" id="actionArea">
+        <button type="button" id="submitBtn">Submit Test</button>
+    </div>
+
+    <section class="result" id="result">
+        <h2>Assessment Result</h2>
+        <div class="score" id="score"></div>
+        <p id="summary"></p>
+        <h3>Topic-wise Performance</h3>
+        <div id="topicResults"></div>
+        <h3>What Should You Improve?</h3>
+        <div id="improvement"></div>
+        <h3>Question-by-Question Review</h3>
+        <div id="review"></div>
+        <button type="button" id="restartBtn">Retake Test</button>
+    </section>
+</main>
+
+<script>
+const questions = [
+{t:"Supervised Learning",q:"Which statement best describes supervised learning?",o:["The model learns from labelled input-output examples","The model finds patterns without labels","The model learns only by trial and error","The model stores data without training"],a:0,e:"Supervised learning uses labelled examples containing inputs and their expected outputs."},
+{t:"Supervised Learning",q:"Which of the following is a classification problem?",o:["Predicting house prices","Predicting tomorrow's temperature","Classifying an email as spam or not spam","Estimating a person's salary"],a:2,e:"Classification predicts a category or class, such as spam or not spam."},
+{t:"Supervised Learning",q:"Which algorithm is commonly used for regression?",o:["K-Means","Linear Regression","Apriori","DBSCAN"],a:1,e:"Linear Regression predicts a continuous numerical value."},
+{t:"Supervised Learning",q:"What is the purpose of a labelled dataset?",o:["To remove all missing values","To provide the correct target output for training","To increase image size","To avoid model evaluation"],a:1,e:"Labels provide the expected answer that the model learns to predict."},
+{t:"Supervised Learning",q:"Which metric is commonly used to evaluate a classification model?",o:["Accuracy","Mean Absolute Error only","Inertia","Silhouette width only"],a:0,e:"Accuracy measures the fraction of predictions that are correct."},
+{t:"Supervised Learning",q:"What is the main purpose of model evaluation?",o:["To check model performance","To increase file size","To delete the dataset","To create a database"],a:0,e:"Model evaluation helps us understand how well a machine learning model makes predictions."},
+{t:"Supervised Learning",q:"In a decision tree, what is a leaf node?",o:["The first input feature","A final prediction or output node","The training dataset","A missing value"],a:1,e:"A leaf node represents the final class or predicted value."},
+{t:"Supervised Learning",q:"Why is a train-test split used?",o:["To make the dataset larger","To evaluate performance on unseen data","To remove target labels","To guarantee 100% accuracy"],a:1,e:"The test set estimates how well the trained model generalizes to unseen examples."},
+
+{t:"Unsupervised Learning",q:"What is the main goal of unsupervised learning?",o:["Predict labels provided during training","Discover patterns or structure in unlabelled data","Always predict a continuous value","Generate only text"],a:1,e:"Unsupervised learning discovers structure in data without target labels."},
+{t:"Unsupervised Learning",q:"Which algorithm is commonly used for clustering?",o:["Linear Regression","K-Means","Logistic Regression","Naive Bayes"],a:1,e:"K-Means groups observations into K clusters based on similarity."},
+{t:"Unsupervised Learning",q:"What does K represent in K-Means?",o:["Number of features","Number of clusters","Number of labels","Number of epochs"],a:1,e:"K is the number of clusters the algorithm is asked to create."},
+{t:"Unsupervised Learning",q:"Which technique is often used for dimensionality reduction?",o:["PCA","Decision Tree","Random Forest","Linear Regression"],a:0,e:"Principal Component Analysis (PCA) projects data into fewer dimensions while retaining as much variance as possible."},
+{t:"Unsupervised Learning",q:"What is clustering?",o:["Grouping similar data points","Predicting house prices","Deleting duplicate data","Converting images into text"],a:0,e:"Clustering groups similar data points together without using predefined labels."},
+{t:"Unsupervised Learning",q:"Which metric can help evaluate clustering quality when true labels are unavailable?",o:["Silhouette Score","Accuracy","BLEU","R-squared"],a:0,e:"The Silhouette Score compares how close a point is to its own cluster versus other clusters."},
+{t:"Unsupervised Learning",q:"Which algorithm is used for clustering?",o:["Linear Regression","K-Means","Logistic Regression","Naive Bayes"],a:1,e:"K-Means is a popular unsupervised learning algorithm that groups similar data points into clusters."},
+
+{t:"Machine Learning Fundamentals",q:"What is training data?",o:["Data used to train a machine learning model","Data used only for testing","Data used to create HTML pages","Data used to store images"],a:0,e:"Training data is the dataset given to a machine learning algorithm so it can learn patterns."},
+{t:"Machine Learning Fundamentals",q:"What is testing data?",o:["Data used to train the model","Data used to evaluate the trained model","Data used to install Python","Data used to create labels"],a:1,e:"Testing data is used after training to check how well the model performs on unseen examples."},
+{t:"Machine Learning Fundamentals",q:"Why do we use feature scaling?",o:["To put numerical features on comparable scales","To convert every feature into text","To remove the target column","To increase the number of rows"],a:0,e:"Scaling prevents features with large numeric ranges from dominating many algorithms."},
+{t:"Machine Learning Fundamentals",q:"What is cross-validation used for?",o:["To estimate model performance across multiple data splits","To encrypt a dataset","To create labels automatically","To replace all model training"],a:0,e:"Cross-validation evaluates model stability using several train-validation splits."},
+{t:"Machine Learning Fundamentals",q:"Which algorithm is based on the idea of finding the nearest training examples?",o:["K-Nearest Neighbors","PCA","K-Means only","Apriori"],a:0,e:"KNN predicts using the labels or values of nearby training observations."},
+{t:"Machine Learning Fundamentals",q:"What does regularization do?",o:["Encourages simpler models by penalizing large coefficients or complexity","Always increases model complexity","Removes the need for data","Guarantees zero error"],a:0,e:"Regularization discourages overly complex models and can reduce overfitting."},
+{t:"Machine Learning Fundamentals",q:"Which statement about precision is correct?",o:["It measures the fraction of predicted positives that are truly positive","It measures all correct predictions","It measures average prediction error","It measures training speed"],a:0,e:"Precision = TP / (TP + FP). It answers: of predicted positives, how many were correct?"},
+{t:"Machine Learning Fundamentals",q:"What is data leakage?",o:["Using information during training that would not legitimately be available at prediction time","Removing duplicate rows","Splitting data into train and test sets","Saving a model to disk"],a:0,e:"Data leakage gives the model access to information that would not be available in real use, leading to misleading evaluation."},
+
+{t:"ANN / Deep Learning",q:"What is the basic processing unit of an Artificial Neural Network?",o:["Neuron","Cluster","Token","Table"],a:0,e:"An artificial neuron combines inputs using weights and a bias, then applies an activation function."},
+{t:"ANN / Deep Learning",q:"What is the role of an activation function?",o:["Introduce non-linearity into the network","Store the dataset","Split training and test data","Calculate file size"],a:0,e:"Activation functions allow neural networks to learn non-linear relationships."},
+{t:"ANN / Deep Learning",q:"Which activation function is commonly used in hidden layers?",o:["ReLU","CSV","PCA","K-Means"],a:0,e:"ReLU outputs max(0, x) and is widely used in hidden layers."},
+{t:"ANN / Deep Learning",q:"What is backpropagation?",o:["A method to calculate gradients and propagate errors backward through a network","A method to sort data","A clustering technique","A method to resize images"],a:0,e:"Backpropagation computes gradients of the loss with respect to network parameters."},
+{t:"ANN / Deep Learning",q:"What does an epoch mean in neural network training?",o:["One complete pass through the training dataset","One neuron","One prediction","One input column"],a:0,e:"An epoch means the model has processed the entire training dataset once."},
+{t:"ANN / Deep Learning",q:"What is the purpose of the loss function?",o:["Measure how far predictions are from target values","Choose the computer's operating system","Increase image resolution","Create a database"],a:0,e:"The loss function quantifies prediction error and guides optimization."},
+{t:"CNN",q:"CNNs are especially effective for which type of data?",o:["Images","Only database tables","Only audio transcripts","Only numerical IDs"],a:0,e:"Convolutional Neural Networks are designed to learn spatial patterns such as edges and shapes in images."},
+{t:"CNN",q:"What is the main purpose of a convolution layer?",o:["Extract local features using learnable filters","Translate text into speech","Sort rows alphabetically","Reduce the number of labels"],a:0,e:"Convolution filters learn patterns such as edges, textures and shapes."},
+{t:"CNN",q:"What is pooling commonly used for in a CNN?",o:["Reduce feature-map spatial dimensions","Add more target labels","Convert images into audio","Calculate accuracy"],a:0,e:"Pooling downsamples feature maps, reducing computation and providing some translation tolerance."},
+{t:"CNN",q:"Which layer commonly produces class probabilities in a multi-class classifier?",o:["Softmax output layer","Max pooling layer","Convolution layer only","Input layer"],a:0,e:"Softmax converts output scores into a probability distribution across classes."},
+{t:"RNN",q:"RNNs are commonly designed for which kind of data?",o:["Sequential data","Unordered independent records only","Static image pixels only","Database schemas"],a:0,e:"Recurrent Neural Networks process sequences, such as text, time series and speech."},
+{t:"RNN",q:"What problem can basic RNNs face when learning long sequences?",o:["Vanishing gradients","Too many image channels","No ability to accept numbers","Automatic data duplication"],a:0,e:"Vanishing gradients can make it difficult for basic RNNs to learn long-range dependencies."},
+{t:"RNN",q:"Which architecture is designed to help capture long-term dependencies?",o:["LSTM","K-Means","Linear Regression","PCA"],a:0,e:"Long Short-Term Memory networks use gates and a cell state to better preserve information over time."},
+
+{t:"NLP",q:"What does NLP stand for?",o:["Natural Language Processing","Neural Learning Program","Numeric Logic Prediction","Network Language Protocol"],a:0,e:"NLP is the field focused on enabling computers to process and work with human language."},
+{t:"NLP",q:"What is tokenization?",o:["Splitting text into smaller units such as words or subwords","Removing all punctuation only","Converting text into images","Training a CNN"],a:0,e:"Tokenization breaks text into units that a language model or NLP pipeline can process."},
+{t:"NLP",q:"What is stemming?",o:["Reducing words to a crude root form","Translating a sentence","Finding image edges","Grouping customers"],a:0,e:"Stemming removes affixes using simple rules, sometimes producing non-dictionary roots."},
+{t:"NLP",q:"What is the purpose of stop-word removal in some NLP tasks?",o:["Remove very common words that may carry limited task-specific information","Remove every verb","Translate words into numbers","Increase sentence length"],a:0,e:"Stop-word removal can reduce less informative frequent words, depending on the task."},
+{t:"NLP",q:"Which task identifies people, places and organizations in text?",o:["Named Entity Recognition","Image segmentation","Regression","Clustering"],a:0,e:"Named Entity Recognition identifies entities such as person names, locations and organizations."},
+{t:"NLP",q:"What is an embedding in NLP?",o:["A dense numerical representation of text or tokens","A type of database backup","A handwritten label","A model evaluation chart"],a:0,e:"Embeddings represent tokens or text as vectors that capture useful semantic relationships."},
+
+{t:"LLM",q:"What does LLM stand for?",o:["Large Language Model","Logical Learning Machine","Large Linear Method","Language Link Manager"],a:0,e:"LLM means Large Language Model, trained on large amounts of text to understand and generate language."},
+{t:"LLM",q:"Which architecture is the foundation of most modern LLMs?",o:["Transformer","K-Means","Decision Tree","Naive Bayes"],a:0,e:"Transformers use attention mechanisms to process relationships between tokens."},
+{t:"LLM",q:"What is self-attention used for in a Transformer?",o:["Allow tokens to weigh information from other tokens in the sequence","Resize input images","Delete repeated database rows","Calculate cluster centers"],a:0,e:"Self-attention helps each token build a context-aware representation by attending to other tokens."},
+{t:"LLM",q:"What is a prompt in the context of an LLM?",o:["The instruction or input provided to the model","The model's hardware fan","A labelled image dataset","A database index"],a:0,e:"A prompt is the text or other input that guides the model's response."},
+{t:"LLM",q:"What is hallucination in an LLM?",o:["A confident-sounding response that is false or unsupported","A correct answer with citations","A model training epoch","A type of tokenization"],a:0,e:"Hallucination refers to generated content that appears plausible but is inaccurate or unsupported."},
+{t:"LLM",q:"What is RAG (Retrieval-Augmented Generation)?",o:["Retrieving relevant external information and using it to help generate an answer","Training a CNN on images","Compressing a neural network","Removing all context from a prompt"],a:0,e:"RAG retrieves relevant documents or passages and supplies them as context to an LLM."},
+{t:"LLM",q:"What is fine-tuning?",o:["Further training a pretrained model on a more specific dataset or task","Changing the screen brightness","Converting text into a CSV file","Deleting model weights"],a:0,e:"Fine-tuning adapts a pretrained model by continuing training on task- or domain-specific examples."},
+{t:"LLM",q:"What is the context window of an LLM?",o:["The amount of input and output tokens the model can handle in a single interaction","The time taken to install Python","The number of users on a website","The size of a training image"],a:0,e:"The context window is the token capacity available for the current prompt, conversation context and generated output."}
+];
+
+const form = document.getElementById("quizForm");
+const timerEl = document.getElementById("timer");
+const progressEl = document.getElementById("progress");
+const submitBtn = document.getElementById("submitBtn");
+let remaining = 60 * 60;
+let submitted = false;
+let interval;
+
+function renderQuestions() {
+    questions.forEach((item, index) => {
+        const section = document.createElement("section");
+        section.className = "question";
+        section.id = "question" + index;
+
+        const topic = document.createElement("div");
+        topic.className = "topic";
+        topic.textContent = item.t;
+
+        const heading = document.createElement("h3");
+        heading.textContent = (index + 1) + ". " + item.q;
+
+        section.appendChild(topic);
+        section.appendChild(heading);
+
+        item.o.forEach((option, optionIndex) => {
+            const label = document.createElement("label");
+            label.className = "option";
+            const radio = document.createElement("input");
+            radio.type = "radio";
+            radio.name = "q" + index;
+            radio.value = optionIndex;
+            radio.addEventListener("change", updateProgress);
+            label.appendChild(radio);
+            label.appendChild(document.createTextNode(option));
+            section.appendChild(label);
+        });
+        form.appendChild(section);
+    });
+}
+
+function updateProgress() {
+    let answered = 0;
+    questions.forEach((_, i) => {
+        if (form.querySelector('input[name="q' + i + '"]:checked')) answered++;
+    });
+    progressEl.textContent = "Answered: " + answered + " / 50";
+}
+
+function updateTimer() {
+    const minutes = Math.floor(remaining / 60);
+    const seconds = remaining % 60;
+    timerEl.textContent = String(minutes).padStart(2, "0") + ":" + String(seconds).padStart(2, "0");
+    if (remaining <= 0) {
+        clearInterval(interval);
+        submitTest(true);
+        return;
+    }
+    remaining--;
+}
+
+function submitTest(timeUp = false) {
+    if (submitted) return;
+    submitted = true;
+    clearInterval(interval);
+
+    let score = 0;
+    let answered = 0;
+    const topicStats = {};
+    const review = document.getElementById("review");
+    review.innerHTML = "";
+
+    questions.forEach((item, index) => {
+        const selected = form.querySelector('input[name="q' + index + '"]:checked');
+        const selectedValue = selected ? Number(selected.value) : -1;
+        if (selected) answered++;
+        if (selectedValue === item.a) score++;
+
+        if (!topicStats[item.t]) {
+            topicStats[item.t] = { total: 0, correct: 0 };
+        }
+        topicStats[item.t].total++;
+        if (selectedValue === item.a) topicStats[item.t].correct++;
+
+        const block = document.createElement("div");
+        block.className = "review-item";
+
+        const title = document.createElement("div");
+        title.innerHTML = "<b>" + (index + 1) + ". " + item.q + "</b>";
+
+        const status = document.createElement("p");
+        status.className = selectedValue === item.a ? "correct" : "wrong";
+        status.textContent = selectedValue === item.a
+            ? "Correct"
+            : (selectedValue === -1 ? "Not answered" : "Incorrect");
+
+        const yourAnswer = document.createElement("div");
+        yourAnswer.textContent = "Your answer: " + (selectedValue === -1 ? "Not answered" : item.o[selectedValue]);
+
+        const correctAnswer = document.createElement("div");
+        correctAnswer.className = "correct";
+        correctAnswer.textContent = "Correct answer: " + item.o[item.a];
+
+        const explanation = document.createElement("div");
+        explanation.className = "explanation";
+        explanation.textContent = "Explanation: " + item.e;
+
+        block.append(title, status, yourAnswer, correctAnswer, explanation);
+        review.appendChild(block);
+    });
+
+    document.getElementById("score").textContent = score + " / 50 (" + Math.round(score / 50 * 100) + "%)";
+    document.getElementById("summary").textContent =
+        "Attempted: " + answered + " | Unanswered: " + (50 - answered) +
+        (timeUp ? " | Time is up. Your test was submitted automatically." : " | Test submitted successfully.");
+
+    const topicResults = document.getElementById("topicResults");
+    const improvement = document.getElementById("improvement");
+    topicResults.innerHTML = "";
+    improvement.innerHTML = "";
+
+    const topicAdvice = {
+        "Supervised Learning": "Revise labelled data, classification, regression, training labels and model evaluation.",
+        "Unsupervised Learning": "Practise clustering, K-Means, grouping similar data and finding patterns without labels.",
+        "Machine Learning Fundamentals": "Revise training data, testing data, feature scaling, model evaluation and basic ML workflow.",
+        "ANN / Deep Learning": "Study neurons, activation functions, epochs, loss functions and backpropagation.",
+        "CNN": "Practise image classification and understand convolution, filters, pooling and Softmax.",
+        "RNN": "Revise sequential data, recurrent connections, vanishing gradients and LSTM.",
+        "NLP": "Practise tokenization, stemming, stop words, embeddings and Named Entity Recognition.",
+        "LLM": "Study Transformers, attention, prompts, hallucinations, RAG, fine-tuning and context windows."
+    };
+
+    Object.keys(topicStats).forEach(topic => {
+        const data = topicStats[topic];
+        const percent = Math.round((data.correct / data.total) * 100);
+        const row = document.createElement("div");
+        row.className = "review-item";
+        const heading = document.createElement("b");
+        heading.textContent = topic + ": " + data.correct + " / " + data.total + " correct (" + percent + "%)";
+        const detail = document.createElement("div");
+        detail.textContent = percent >= 80 ? "Good understanding. Keep practising interview questions." :
+            percent >= 50 ? "Average. Revise the topics where you made mistakes." :
+            "Needs improvement. Spend more time learning the basics and practising examples.";
+        row.append(heading, detail);
+        topicResults.appendChild(row);
+
+        if (percent < 80) {
+            const advice = document.createElement("div");
+            advice.className = "review-item";
+            const adviceTitle = document.createElement("b");
+            adviceTitle.textContent = topic + " — Recommended improvement";
+            const adviceText = document.createElement("div");
+            adviceText.textContent = topicAdvice[topic] || "Revise the fundamentals and practise more questions.";
+            advice.append(adviceTitle, adviceText);
+            improvement.appendChild(advice);
+        }
+    });
+
+    if (improvement.children.length === 0) {
+        improvement.textContent = "Excellent work! You scored 80% or above in every topic. Continue practising advanced interview questions and real-world projects.";
+    }
+
+    document.getElementById("result").style.display = "block";
+    document.getElementById("actionArea").style.display = "none";
+    form.querySelectorAll("input").forEach(input => input.disabled = true);
+    document.getElementById("result").scrollIntoView({behavior: "smooth"});
+}
+
+function restartTest() {
+    window.location.reload();
+}
+
+renderQuestions();
+updateProgress();
+updateTimer();
+interval = setInterval(updateTimer, 1000);
+submitBtn.addEventListener("click", () => {
+    if (confirm("Are you sure you want to submit the test?")) submitTest(false);
+});
+document.getElementById("restartBtn").addEventListener("click", restartTest);
+</script>
+</body>
+</html>
